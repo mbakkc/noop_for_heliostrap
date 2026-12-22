@@ -1,5 +1,7 @@
 # HelioNoop
 
+![HelioNoop: your Helio Strap, without the cloud](docs/images/banner.svg)
+
 An offline iPhone app for the **Amazfit Helio Strap**, in the spirit of [NOOP](https://github.com/ryanbr/noop). It talks to
 the strap directly over Bluetooth, stores everything on the phone, and works out recovery, effort and sleep there. It has no
 account or server, and the app makes no network connections.
@@ -8,6 +10,10 @@ account or server, and the app makes no network connections.
 > recordings. Expect to find problems on first contact; *More › Strap › Connection log* shows what happened.
 
 Not a medical device. Not made by, or connected to, Amazfit, Zepp Health, WHOOP or NOOP.
+
+## How it works
+
+![The strap talks to the iPhone over Bluetooth. Data and scores stay on the phone.](docs/images/how-it-works.svg)
 
 ## What it does
 
@@ -60,6 +66,8 @@ The app reads history, sets the strap's clock, plays vibrations and changes alar
 or deletes anything but the alarms you remove.
 
 ## How the scores work
+
+![Charge: how recovered you are. Effort: how hard your day was. Rest: how well you slept.](docs/images/scores.svg)
 
 They're this app's own estimates and won't match Zepp's or WHOOP's.
 
