@@ -1,0 +1,46 @@
+# XcodeGen: run `xcodegen` to make HelioNoop.xcodeproj.
+name: HelioNoop
+options:
+  bundleIdPrefix: app.helionoop
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  HelioKit:
+    path: Packages/HelioKit
+targets:
+  HelioNoop:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: HelioKit
+        products: [HelioProtocol, HelioAnalytics, HelioStore]
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: HelioNoop
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: Background
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [bluetooth-central]
+        NSBluetoothAlwaysUsageDescription: Connects to your Helio Strap to read your health data. It stays on this iPhone.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.helionoop.ios
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  HelioNoop:
+    build:
+      targets:
+        HelioNoop: all

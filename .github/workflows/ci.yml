@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/HelioKit --parallel
+  app:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen
+      - name: Build an unsigned .ipa
+        run: |
+          set -o pipefail
+          xcodebuild -project HelioNoop.xcodeproj -scheme HelioNoop -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO build \
+            | grep -E "error:|warning:.*App/|BUILD" 
+          mkdir -p build/Payload
+          cp -R build/device/Build/Products/Release-iphoneos/HelioNoop.app build/Payload/
+          (cd build && zip -qry HelioNoop-unsigned.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HelioNoop-unsigned-ipa
+          path: build/HelioNoop-unsigned.ipa
+  screenshots:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen
+      - run: ./scripts/screenshots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: build/screenshots
