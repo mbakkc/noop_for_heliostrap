@@ -265,7 +265,7 @@ final class PeripheralLink: StrapLink {
     }
 
     func write(_ bytes: [UInt8], to characteristic: StrapCharacteristic) async throws {
-        try await withCheckedThrowingContinuation { continuation in
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             guard !isClosed else { return continuation.resume(throwing: StrapError.disconnected) }
             queue.append(Write(bytes: Data(bytes), characteristic: characteristic == .control ? control : data, continuation: continuation))
             send()
