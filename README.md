@@ -11,6 +11,27 @@ account or server, and the app makes no network connections.
 
 Not a medical device. Not made by, or connected to, Amazfit, Zepp Health, WHOOP or NOOP.
 
+## Screenshots
+
+Taken in the iPhone simulator with the app's made-up sample data.
+
+| Today | Rest | Trends | Live heart rate |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/today.png" alt="Today" width="200"> | <img src="docs/screenshots/sleep.png" alt="Rest" width="200"> | <img src="docs/screenshots/trends.png" alt="Trends" width="200"> | <img src="docs/screenshots/live.png" alt="Live heart rate" width="200"> |
+
+<details>
+<summary>More screens</summary>
+
+| Welcome | Effort | Breathe | Intervals |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/welcome.png" alt="Welcome" width="200"> | <img src="docs/screenshots/effort.png" alt="Effort" width="200"> | <img src="docs/screenshots/breathe.png" alt="Breathe" width="200"> | <img src="docs/screenshots/intervals.png" alt="Intervals" width="200"> |
+
+| More | Alarms | Strap | Settings |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/more.png" alt="More" width="200"> | <img src="docs/screenshots/alarms.png" alt="Alarms" width="200"> | <img src="docs/screenshots/strap.png" alt="Strap" width="200"> | <img src="docs/screenshots/settings.png" alt="Settings" width="200"> |
+
+</details>
+
 ## How it works
 
 ![The strap talks to the iPhone over Bluetooth. Data and scores stay on the phone.](docs/images/how-it-works.svg)
@@ -89,5 +110,6 @@ The formulas are in [`Packages/HelioKit/Sources/HelioAnalytics`](Packages/HelioK
 
 - `App`: the SwiftUI app and the CoreBluetooth layer.
 - `scripts/screenshots.sh`: runs the app on sample data in a simulator and photographs every screen.
+  Running the *CI* workflow by hand on a branch other than `main` saves new ones to `docs/screenshots`.
 
 Credits and licences of others' work are in [ATTRIBUTION.md](ATTRIBUTION.md).
