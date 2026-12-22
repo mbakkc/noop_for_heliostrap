@@ -291,8 +291,10 @@ struct TimeChart: View {
 }
 
 extension View {
-    /// - Parameter format: how the dates along the bottom read.
-    func quietAxes(_ format: Date.FormatStyle) -> some View {
+    /// - Parameters:
+    ///   - format: how the dates along the bottom read.
+    ///   - namesRows: for rows with names instead of numbers. The names go beside the plot, clear of the first marks.
+    func quietAxes(_ format: Date.FormatStyle, namesRows: Bool = false) -> some View {
         chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { mark in
                 AxisValueLabel {
@@ -303,7 +305,10 @@ extension View {
             }
         }
         .chartYAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+            AxisMarks(
+                preset: namesRows ? .extended : .automatic, position: namesRows ? .leading : .automatic,
+                values: .automatic(desiredCount: 4)
+            ) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(Theme.track)
                 AxisValueLabel().foregroundStyle(Theme.secondary)
             }
