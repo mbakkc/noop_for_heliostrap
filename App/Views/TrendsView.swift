@@ -109,7 +109,7 @@ struct TrendsView: View {
             }
             .chartYScale(domain: .automatic(includesZero: metric.isBar))
             .chartXSelection(value: $touched)
-            .quietAxes()
+            .quietAxes(.dateTime.month(.abbreviated).day())
             .frame(height: 220)
             Text("The dashed line is the average.").font(.caption2).foregroundStyle(Theme.secondary)
         }

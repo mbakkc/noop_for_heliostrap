@@ -255,6 +255,12 @@ struct TimeChart: View {
         (self.color, self.unit, self.height) = (color, unit, height)
     }
 
+    /// Under four hours, whole hours would be too few or repeat.
+    private var isShort: Bool {
+        guard let first = points.first, let last = points.last else { return true }
+        return last.time.timeIntervalSince(first.time) < 4 * 3600
+    }
+
     var body: some View {
         let shown = touched.flatMap { touch in points.min { abs($0.time.distance(to: touch)) < abs($1.time.distance(to: touch)) } }
         VStack(alignment: .leading, spacing: 6) {
@@ -278,17 +284,22 @@ struct TimeChart: View {
             }
             .chartYScale(domain: .automatic(includesZero: false))
             .chartXSelection(value: $touched)
-            .quietAxes()
+            .quietAxes(isShort ? .dateTime.hour().minute() : .dateTime.hour())
             .frame(height: height)
         }
     }
 }
 
 extension View {
-    func quietAxes() -> some View {
+    /// - Parameter format: how the dates along the bottom read.
+    func quietAxes(_ format: Date.FormatStyle) -> some View {
         chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel().foregroundStyle(Theme.secondary)
+            AxisMarks(values: .automatic(desiredCount: 4)) { mark in
+                AxisValueLabel {
+                    // Fixed, or the last label is cut short at the edge of the plot instead of using the space beside it.
+                    if let date = mark.as(Date.self) { Text(date, format: format).fixedSize() }
+                }
+                .foregroundStyle(Theme.secondary)
             }
         }
         .chartYAxis {

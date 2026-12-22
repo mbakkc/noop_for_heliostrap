@@ -89,7 +89,14 @@ private struct Hypnogram: View {
             }
             .chartYScale(domain: StageKind.ordered.map(\.label))
             .chartXSelection(value: $touched)
-            .quietAxes()
+            .quietAxes(.dateTime.hour())
+            // Beside the plot: inside it, the names would lie on top of the first stages.
+            .chartYAxis {
+                AxisMarks(preset: .extended, position: .leading) { _ in
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(Theme.track)
+                    AxisValueLabel().foregroundStyle(Theme.secondary)
+                }
+            }
             .frame(height: 150)
         }
     }
