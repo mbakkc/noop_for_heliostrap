@@ -89,7 +89,7 @@ private struct Hypnogram: View {
             }
             .chartYScale(domain: StageKind.ordered.map(\.label))
             .chartXSelection(value: $touched)
-            .quietAxes()
+            .quietAxes(.dateTime.hour(), namesRows: true)
             .frame(height: 150)
         }
     }
