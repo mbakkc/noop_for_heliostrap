@@ -193,20 +193,26 @@ extension StrapCentral: CBPeripheralDelegate {
         guard let control = found.first(where: { $0.uuid == ID.control }), let data = found.first(where: { $0.uuid == ID.data }) else {
             return log("this device has no channel we know")
         }
-        // Reconnecting to a restored peripheral may find these already on; asking again still calls back.
         link = PeripheralLink(peripheral: peripheral, control: control, data: data)
         let listening = found.filter { [ID.control, ID.data, ID.history].contains($0.uuid) }
-        waitingFor = Set(listening.map(\.uuid))
-        listening.forEach { peripheral.setNotifyValue(true, for: $0) }
+        // A connection iOS kept while the app was gone can still be listening.
+        let silent = listening.filter { !$0.isNotifying }
+        waitingFor = Set(silent.map(\.uuid))
+        silent.forEach { peripheral.setNotifyValue(true, for: $0) }
+        if silent.isEmpty { openLink() }
     }
 
-    func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
-        if let error { log("couldn't listen to \(characteristic.uuid): \(error.localizedDescription)") }
-        guard waitingFor.remove(characteristic.uuid) != nil, waitingFor.isEmpty, let link else { return }
+    private func openLink() {
+        guard let link else { return }
         let (stream, continuation) = AsyncStream.makeStream(of: Packet.self)
         packets = continuation
         state = .connected
         onLink(link, stream)
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
+        if let error { log("couldn't listen to \(characteristic.uuid): \(error.localizedDescription)") }
+        if waitingFor.remove(characteristic.uuid) != nil, waitingFor.isEmpty { openLink() }
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {

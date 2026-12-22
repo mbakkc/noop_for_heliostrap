@@ -56,6 +56,7 @@ final class Strap {
     @ObservationIgnored private var session: StrapSession?
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
     @ObservationIgnored private var liveViewers = 0
+    @ObservationIgnored private var lastAttempt = Date.distantPast
     /// Why the strap turned the key down. Kept until the key is changed.
     @ObservationIgnored private var rejection: String?
     @ObservationIgnored private var keepAlive: Task<Void, Never>?
@@ -178,13 +179,16 @@ final class Strap {
     // MARK: - Sync
 
     func syncIfStale(after interval: TimeInterval = 30 * 60) {
-        guard isReady, !isSyncing, Date().timeIntervalSince(lastSync ?? .distantPast) > interval else { return }
+        // A failing sync waits too: heart rate alone would otherwise ask for one every second.
+        guard isReady, !isSyncing, Date().timeIntervalSince(lastSync ?? .distantPast) > interval,
+              Date().timeIntervalSince(lastAttempt) > 5 * 60 else { return }
         Task { await sync() }
     }
 
     func sync() async {
         guard let session, isReady, !isSyncing else { return }
         isSyncing = true
+        lastAttempt = Date()
         syncProgress = 0
         // Asks iOS for time to finish when the app has just been left.
         let background = BackgroundTime()
